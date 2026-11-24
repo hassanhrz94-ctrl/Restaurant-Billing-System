@@ -1,0 +1,25 @@
+==============================================================
+                  FOOD CORNER
+               Your Food, Our Passion!
+             Dhanmondi, Dhaka, Bangladesh
+--------------------------------------------------------------
+ OFFICIAL CUSTOMER RECEIPT / TAX INVOICE
+ Order ID:      #1003
+ Date & Time:   2026-11-25 00:44:28
+ Payment Mode:  Mobile (bKash)
+--------------------------------------------------------------
+ Item Description           Qty   Price(BDT)      Total(BDT)
+--------------------------------------------------------------
+ Cold Coffee                  3       150.00          450.00
+ Beef Pizza                   1       650.00          650.00
+--------------------------------------------------------------
+ Subtotal:                                         1100.00 BDT
+ VAT (5%):                                   +        55.00 BDT
+ Discount (10% Promo):                       -       110.00 BDT
+==============================================================
+ NET AMOUNT PAID:                                  1045.00 BDT
+==============================================================
+
+             Thank you for dining with us!
+           We look forward to serving you again!
+==============================================================

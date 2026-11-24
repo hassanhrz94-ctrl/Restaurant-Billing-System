@@ -1,0 +1,18 @@
+# Compiler output & executables
+*.exe
+*.o
+*.obj
+*.out
+food_corner
+food_corner.exe
+
+# Temporary test logs
+test_run_output.txt
+*.tmp
+
+# IDE / Editor configurations
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
