@@ -1,11 +1,16 @@
 # ============================================================================
 # FOOD CORNER - RESTAURANT BILLING SYSTEM
-# Makefile for GCC / MinGW / Windows / Linux
+# Portable Makefile for Windows (MinGW), Linux, and macOS
 # ============================================================================
 
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -pedantic -Iinclude
-TARGET = food_corner.exe
+
+ifeq ($(OS),Windows_NT)
+    TARGET = food_corner.exe
+else
+    TARGET = food_corner
+endif
 
 SRCS = src/main.c \
        src/menu.c \
@@ -35,5 +40,5 @@ run: $(TARGET)
 	./$(TARGET)
 
 clean:
-	@rm -f $(OBJS) $(TARGET) food_corner
+	@rm -f $(OBJS) food_corner food_corner.exe 2>/dev/null || del /Q /F $(OBJS) food_corner food_corner.exe 2>nul || true
 	@echo Cleaned build artifacts.

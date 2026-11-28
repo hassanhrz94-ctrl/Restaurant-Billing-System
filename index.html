@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Corner - Restaurant Billing System (Live POS Terminal)</title>
+  <style>
+    :root {
+      --bg-color: #0d1117;
+      --card-bg: #161b22;
+      --border-color: #30363d;
+      --text-color: #c9d1d9;
+      --text-dim: #8b949e;
+      --term-green: #3fb950;
+      --term-blue: #58a6ff;
+      --term-yellow: #d29922;
+      --term-red: #f85149;
+      --term-cyan: #39c5cf;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header-title h1 {
+      font-size: 1.15rem;
+      color: var(--term-cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-title p {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+    .header-links {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .badge-btn {
+      background: #21262d;
+      border: 1px solid var(--border-color);
+      color: var(--term-blue);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .badge-btn:hover {
+      background: #30363d;
+      color: #fff;
+    }
+    main {
+      flex: 1;
+      padding: 16px;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .terminal-container {
+      background: #090d13;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 520px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .terminal-header {
+      background: var(--card-bg);
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+    .terminal-body {
+      flex: 1;
+      padding: 16px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #e6edf3;
+    }
+    .terminal-body::-webkit-scrollbar {
+      width: 8px;
+    }
+    .terminal-body::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 4px;
+    }
+    .prompt-row {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      background: #090d13;
+      border-top: 1px solid var(--border-color);
+      gap: 8px;
+    }
+    .prompt-label {
+      font-family: monospace;
+      color: var(--term-green);
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+    .prompt-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.95rem;
+    }
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      align-items: center;
+    }
+    .quick-label {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+    .action-btn {
+      background: #21262d;
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: monospace;
+      transition: background 0.15s;
+    }
+    .action-btn:hover {
+      background: #30363d;
+      color: var(--term-cyan);
+    }
+    footer {
+      text-align: center;
+      padding: 14px;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border-color);
+      background: var(--card-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">
+      <h1>🍔 FOOD CORNER – POS SYSTEM</h1>
+      <p>University CSE Group Project (Pure C11) • Interactive Live Web Terminal</p>
+    </div>
+    <div class="header-links">
+      <a class="badge-btn" href="https://github.com/hassanhrz94-ctrl/Restaurant-Billing-System" target="_blank" rel="noopener">
+        <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+        GitHub Repo
+      </a>
+      <a class="badge-btn" href="https://codespaces.new/hassanhrz94-ctrl/Restaurant-Billing-System" target="_blank" rel="noopener">
+        ⚡ Open in Codespaces
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="terminal-container">
+      <div class="terminal-header">
+        <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span>food_corner.exe — MinGW GCC C11 Console (Live Web Session)</span>
+        <span>Dhaka, Bangladesh (BDT ৳)</span>
+      </div>
+
+      <div class="terminal-body" id="termOutput"></div>
+
+      <div class="prompt-row">
+        <span class="prompt-label" id="promptLabel">&gt;</span>
+        <input type="text" id="userInput" class="prompt-input" autocomplete="off" autofocus placeholder="Type command/option and press Enter..." />
+      </div>
+
+      <div class="quick-actions">
+        <span class="quick-label">Keypad:</span>
+        <button class="action-btn" onclick="sendInput('1')">1</button>
+        <button class="action-btn" onclick="sendInput('2')">2</button>
+        <button class="action-btn" onclick="sendInput('3')">3</button>
+        <button class="action-btn" onclick="sendInput('4')">4</button>
+        <button class="action-btn" onclick="sendInput('6')">6 (Confirm)</button>
+        <button class="action-btn" onclick="sendInput('Y')">Y (Yes)</button>
+        <button class="action-btn" onclick="sendInput('N')">N (No)</button>
+        <button class="action-btn" onclick="sendInput('')">Enter</button>
+        <button class="action-btn" style="margin-left:auto; color:var(--term-red);" onclick="resetSession()">Reset Terminal</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Food Corner Restaurant POS • 4-Member CSE Group Project • Pure C11 Source Code • Local In-Memory &amp; TXT File Architecture
+  </footer>
+
+  <script>
+    // Food Catalog (Exact 15 items from food.c)
+    const MENU = [
+      { id: 1,  name: "Chicken Burger",   cat: "Burger",      price: 250.00 },
+      { id: 2,  name: "Beef Burger",      cat: "Burger",      price: 300.00 },
+      { id: 3,  name: "Cheese Burger",    cat: "Burger",      price: 280.00 },
+      { id: 4,  name: "Club Sandwich",    cat: "Sandwich",    price: 220.00 },
+      { id: 5,  name: "Chicken Sandwich", cat: "Sandwich",    price: 180.00 },
+      { id: 6,  name: "Chicken Pizza",    cat: "Main Course", price: 550.00 },
+      { id: 7,  name: "Beef Pizza",       cat: "Main Course", price: 650.00 },
+      { id: 8,  name: "French Fries",     cat: "Snacks",      price: 150.00 },
+      { id: 9,  name: "Chicken Pasta",    cat: "Main Course", price: 350.00 },
+      { id: 10, name: "Fried Chicken",    cat: "Snacks",      price: 220.00 },
+      { id: 11, name: "Cold Coffee",      cat: "Beverage",    price: 150.00 },
+      { id: 12, name: "Coca-Cola",        cat: "Beverage",     50.00 },
+      { id: 13, name: "Orange Juice",     cat: "Beverage",    120.00 },
+      { id: 14, name: "Mineral Water",    cat: "Beverage",     30.00 },
+      { id: 15, name: "Lemonade",         cat: "Beverage",     80.00 }
+    ];
+
+    // State Variables
+    let nextOrderId = 1001;
+    let currentOrder = null;
+    let state = "MAIN_MENU";
+    let pendingAction = null;
+    let tempFoodId = null;
+
+    // Session Sales Report
+    let report = {
+      totalOrders: 0,
+      totalItemsSold: 0,
+      totalRevenue: 0.0,
+      totalDiscount: 0.0,
+      totalVat: 0.0,
+      cashCount: 0, cashRev: 0.0,
+      cardCount: 0, cardRev: 0.0,
+      mobileCount: 0, mobileRev: 0.0
+    };
+
+    const outputEl = document.getElementById("termOutput");
+    const inputEl = document.getElementById("userInput");
+    const promptLabelEl = document.getElementById("promptLabel");
+
+    function print(text) {
+      outputEl.textContent += text + "\n";
+      outputEl.scrollTop = outputEl.scrollHeight;
+    }
+
+    function clearOutput() {
+      outputEl.textContent = "";
+    }
+
+    function getFormattedTimestamp() {
+      const now = new Date();
+      return now.toISOString().replace("T", " ").substring(0, 19);
+    }
+
+    function showWelcome() {
+      print("********************************************************************");
+      print("*                                                                  *");
+      print("*                           FOOD CORNER                            *");
+      print("*                    RESTAURANT BILLING SYSTEM                     *");
+      print("*                    Your Food, Our Passion!                       *");
+      print("*                                                                  *");
+      print("********************************************************************");
+      print(" Welcome to Food Corner POS System! Manage orders smoothly and quickly.\n");
+      showMainMenu();
+    }
+
+    function showMainMenu() {
+      state = "MAIN_MENU";
+      print("====================================================================");
+      print("                    MAIN DASHBOARD MENU");
+      print("====================================================================");
+      print("  [1] View Food Menu");
+      print("  [2] Create New Order");
+      print("  [3] View Sales Report");
+      print("  [4] Exit Application");
+      print("--------------------------------------------------------------------");
+      promptLabelEl.textContent = "Select a dashboard option (1 - 4):";
+    }
+
+    function showFoodMenu() {
+      print("\n====================================================================");
+      print("  AVAILABLE FOOD MENU");
+      print("====================================================================");
+      print("+------+----------------------+---------------+--------------+");
+      print("| ID   | Food Name            | Category      |  Price (BDT) |");
+      print("+------+----------------------+---------------+--------------+");
+      MENU.forEach(item => {
+        const idStr = String(item.id).padEnd(4);
+        const nameStr = item.name.padEnd(20);
+        const catStr = item.cat.padEnd(13);
+        const priceStr = (item.price.toFixed(2) + " BDT").padStart(12);
+        print(`| ${idStr} | ${nameStr} | ${catStr} | ${priceStr} |`);
+      });
+      print("+------+----------------------+---------------+--------------+");
+      print(" Special Offer: 10% Discount on orders of 1000.00 BDT or more!");
+      print(" All prices are subject to 5% VAT.\n");
+      print("  [1] Search Food Item by ID");
+      print("  [2] Return to Main Dashboard");
+      state = "MENU_SUBMENU";
+      promptLabelEl.textContent = "Select option (1 - 2):";
+    }
+
+    function startOrderWorkflow() {
+      currentOrder = {
+        id: nextOrderId,
+        time: getFormattedTimestamp(),
+        items: [],
+        subtotal: 0,
+        vat: 0,
+        discount: 0,
+        finalAmount: 0,
+        method: "",
+        received: 0,
+        change: 0
+      };
+      print("\n********************************************************************");
+      print(`           STARTED NEW CUSTOMER ORDER: #${nextOrderId}`);
+      print("********************************************************************");
+      showOrderActions();
+    }
+
+    function showOrderActions() {
+      state = "ORDER_ACTIONS";
+      print(`\n================ ORDER ACTIONS (Order #${currentOrder.id}) ================`);
+      print("  [1] Add Item to Order");
+      print("  [2] Update Item Quantity");
+      print("  [3] Remove Item from Order");
+      print("  [4] View Current Order Summary");
+      print("  [5] View Full Food Menu");
+      print("  [6] Confirm Order & Proceed to Billing");
+      print("  [7] Cancel Order");
+      print("============================================================");
+      promptLabelEl.textContent = "Select an action (1 - 7):";
+    }
+
+    function displayOrderSummary() {
+      print("\n====================================================================");
+      print("  CURRENT ORDER SUMMARY");
+      print("====================================================================");
+      print(` Order ID: #${currentOrder.id}`);
+      print(` Created:  ${currentOrder.time}`);
+      print("+----+------+----------------------+-----+------------+------------+");
+      print("| #  | ID   | Item Name            | Qty | Unit Price | Total(BDT) |");
+      print("+----+------+----------------------+-----+------------+------------+");
+      if (currentOrder.items.length === 0) {
+        print("|   [ Order is currently empty. No items added yet ]               |");
+        print("+----+------+----------------------+-----+------------+------------+\n");
+        return;
+      }
+      let sub = 0;
+      let totalUnits = 0;
+      currentOrder.items.forEach((line, i) => {
+        const num = String(i + 1).padEnd(2);
+        const id = String(line.item.id).padEnd(4);
+        const name = line.item.name.padEnd(20);
+        const qty = String(line.quantity).padStart(3);
+        const unit = line.item.price.toFixed(2).padStart(10);
+        const tot = line.total.toFixed(2).padStart(10);
+        print(`| ${num} | ${id} | ${name} | ${qty} | ${unit} | ${tot} |`);
+        sub += line.total;
+        totalUnits += line.quantity;
+      });
+      print("+----+------+----------------------+-----+------------+------------+");
+      print(`| Distinct Items:                      | ${String(totalUnits).padStart(3)} | Subtotal:  | ${sub.toFixed(2).padStart(10)} |`);
+      print("+--------------------------------------------+------------+------------+\n");
+    }
+
+    function calculateBilling() {
+      let sub = 0;
+      currentOrder.items.forEach(i => sub += i.total);
+      currentOrder.subtotal = sub;
+      currentOrder.vat = sub * 0.05;
+      currentOrder.discount = sub >= 1000.0 ? sub * 0.10 : 0.0;
+      currentOrder.finalAmount = Math.max(0, sub + currentOrder.vat - currentOrder.discount);
+    }
+
+    function showBillingBreakdown() {
+      calculateBilling();
+      print("\n====================================================================");
+      print("  BILLING BREAKDOWN");
+      print("====================================================================");
+      print(` Order ID:               #${currentOrder.id}`);
+      print(` Subtotal (${currentOrder.items.length} items):     ${currentOrder.subtotal.toFixed(2).padStart(10)} BDT`);
+      print(` VAT (5%):              + ${currentOrder.vat.toFixed(2).padStart(10)} BDT`);
+      if (currentOrder.discount > 0) {
+        print(` Discount (10% on >= 1k): - ${currentOrder.discount.toFixed(2).padStart(10)} BDT  [DISCOUNT APPLIED!]`);
+      } else {
+        print(` Discount:               -       0.00 BDT  (Orders >= 1000 BDT get 10% off)`);
+      }
+      print("------------------------------------------------");
+      print(` Total Payable Amount:     ${currentOrder.finalAmount.toFixed(2).padStart(10)} BDT`);
+      print("================================================\n");
+
+      state = "PAYMENT_METHOD";
+      print("================ SELECT PAYMENT METHOD ================");
+      print("  [1] Cash Payment");
+      print("  [2] Card Payment (Credit/Debit - Simulated)");
+      print("  [3] Mobile Banking (bKash / Nagad / Rocket - Simulated)");
+      print("  [4] Abort Payment and Return to Main Menu");
+      print("=======================================================");
+      promptLabelEl.textContent = "Select payment method (1 - 4):";
+    }
+
+    function finalizeOrder() {
+      printTerminalReceipt();
+      recordCompletedOrder();
+      nextOrderId++;
+      print(`\n[SUCCESS] Order #${currentOrder.id} finalized and completed successfully!`);
+      print("Receipt saved to simulated 'receipts/receipt_" + currentOrder.id + ".txt'!");
+      state = "PAUSE";
+      promptLabelEl.textContent = "Press Enter to return to main menu...";
+    }
+
+    function printTerminalReceipt() {
+      print("\n==============================================================");
+      print("                  FOOD CORNER");
+      print("               Your Food, Our Passion!");
+      print("             Dhanmondi, Dhaka, Bangladesh");
+      print("--------------------------------------------------------------");
+      print(" OFFICIAL CUSTOMER RECEIPT / TAX INVOICE");
+      print(` Order ID:      #${currentOrder.id}`);
+      print(` Date & Time:   ${currentOrder.time}`);
+      print(` Payment Mode:  ${currentOrder.method}`);
+      print("--------------------------------------------------------------");
+      print(" Item Description           Qty   Price(BDT)      Total(BDT)");
+      print("--------------------------------------------------------------");
+      currentOrder.items.forEach(l => {
+        const name = l.item.name.padEnd(24);
+        const qty = String(l.quantity).padStart(5);
+        const price = l.item.price.toFixed(2).padStart(11);
+        const tot = l.total.toFixed(2).padStart(14);
+        print(` ${name} ${qty}  ${price}  ${tot}`);
+      });
+      print("--------------------------------------------------------------");
+      print(` Subtotal:                                    ${currentOrder.subtotal.toFixed(2).padStart(12)} BDT`);
+      print(` VAT (5%):                                   + ${currentOrder.vat.toFixed(2).padStart(12)} BDT`);
+      print(` Discount (10% Promo):                       - ${currentOrder.discount.toFixed(2).padStart(12)} BDT`);
+      print("==============================================================");
+      print(` NET AMOUNT PAID:                             ${currentOrder.finalAmount.toFixed(2).padStart(12)} BDT`);
+      print("==============================================================");
+      if (currentOrder.method.includes("Cash")) {
+        print(` Cash Tendered:                               ${currentOrder.received.toFixed(2).padStart(12)} BDT`);
+        print(` Change Returned:                             ${currentOrder.change.toFixed(2).padStart(12)} BDT`);
+        print("--------------------------------------------------------------");
+      }
+      print("\n             Thank you for dining with us!");
+      print("           We look forward to serving you again!");
+      print("==============================================================\n");
+    }
+
+    function recordCompletedOrder() {
+      report.totalOrders++;
+      report.totalRevenue += currentOrder.finalAmount;
+      report.totalVat += currentOrder.vat;
+      report.totalDiscount += currentOrder.discount;
+      currentOrder.items.forEach(i => report.totalItemsSold += i.quantity);
+
+      if (currentOrder.method.includes("Cash")) {
+        report.cashCount++;
+        report.cashRev += currentOrder.finalAmount;
+      } else if (currentOrder.method.includes("Card")) {
+        report.cardCount++;
+        report.cardRev += currentOrder.finalAmount;
+      } else if (currentOrder.method.includes("Mobile")) {
+        report.mobileCount++;
+        report.mobileRev += currentOrder.finalAmount;
+      }
+    }
+
+    function showSalesReport() {
+      print("\n====================================================================");
+      print("  SESSION SALES & PERFORMANCE REPORT");
+      print("====================================================================");
+      print(" Session Status: Active");
+      print(` Report Generated At: ${getFormattedTimestamp()}\n`);
+      print("+---------------------------------------+--------------------+");
+      print("| Metric Name                           | Value              |");
+      print("+---------------------------------------+--------------------+");
+      print(`| Total Completed Orders                | ${String(report.totalOrders).padStart(14)}     |`);
+      print(`| Total Individual Food Items Sold      | ${String(report.totalItemsSold).padStart(14)}     |`);
+      print(`| Total Gross VAT Collected (5%)        | ${report.totalVat.toFixed(2).padStart(11)} BDT |`);
+      print(`| Total Promotional Discounts Granted   | ${report.totalDiscount.toFixed(2).padStart(11)} BDT |`);
+      print(`| Total Net Revenue Collected           | ${report.totalRevenue.toFixed(2).padStart(11)} BDT |`);
+      const aov = report.totalOrders > 0 ? (report.totalRevenue / report.totalOrders).toFixed(2) : "0.00";
+      print(`| Average Order Value (AOV)             | ${aov.padStart(11)} BDT |`);
+      print("+---------------------------------------+--------------------+\n");
+      print("+-----------------------+--------------+---------------------+");
+      print("| Payment Method        | Orders Count | Total Revenue       |");
+      print("+-----------------------+--------------+---------------------+");
+      print(`| Cash Payments         | ${String(report.cashCount).padStart(12)} | ${report.cashRev.toFixed(2).padStart(11)} BDT     |`);
+      print(`| Card Payments         | ${String(report.cardCount).padStart(12)} | ${report.cardRev.toFixed(2).padStart(11)} BDT     |`);
+      print(`| Mobile Banking        | ${String(report.mobileCount).padStart(12)} | ${report.mobileRev.toFixed(2).padStart(11)} BDT     |`);
+      print("+-----------------------+--------------+---------------------+");
+      print("\n [IMPORTANT NOTE FOR EVALUATION]");
+      print(" This sales summary is tracked locally in-memory for the active session.");
+      print(" Because no external database is used (as per project specifications),");
+      print(" this summary resets whenever the application closes.\n");
+
+      state = "PAUSE";
+      promptLabelEl.textContent = "Press Enter to return to main menu...";
+    }
+
+    function handleInput(rawInput) {
+      const val = rawInput.trim();
+      print(`> ${rawInput}`);
+
+      switch (state) {
+        case "MAIN_MENU":
+          if (val === "1") {
+            showFoodMenu();
+          } else if (val === "2") {
+            startOrderWorkflow();
+          } else if (val === "3") {
+            showSalesReport();
+          } else if (val === "4") {
+            print("\nAre you sure you want to exit Food Corner POS? (Y/N): ");
+            state = "CONFIRM_EXIT";
+            promptLabelEl.textContent = "(Y/N):";
+          } else {
+            print("[ERROR] Out of range! Value must be between 1 and 4.");
+            promptLabelEl.textContent = "Select a dashboard option (1 - 4):";
+          }
+          break;
+
+        case "CONFIRM_EXIT":
+          if (val.toUpperCase() === "Y") {
+            print("\n====================================================================");
+            print("    Thank you for using Food Corner POS System!");
+            print('    "Your Food, Our Passion!" - Have a wonderful day!');
+            print("====================================================================\n");
+            promptLabelEl.textContent = "Application terminated. (Click Reset Terminal to restart)";
+            state = "TERMINATED";
+          } else {
+            showMainMenu();
+          }
+          break;
+
+        case "MENU_SUBMENU":
+          if (val === "1") {
+            print("\n====================================================================");
+            print("  SEARCH FOOD ITEM BY ID");
+            print("====================================================================");
+            print("Enter Food ID to inspect (1 - 15, or 0 to return):");
+            state = "SEARCH_ID";
+            promptLabelEl.textContent = "Food ID (1-15):";
+          } else {
+            showMainMenu();
+          }
+          break;
+
+        case "SEARCH_ID":
+          const sId = parseInt(val, 10);
+          if (sId >= 1 && sId <= 15) {
+            const item = MENU.find(m => m.id === sId);
+            print("\n>>> Food Item Found:");
+            print(`    ID:          ${item.id}`);
+            print(`    Name:        ${item.name}`);
+            print(`    Category:    ${item.cat}`);
+            print(`    Price:       ${item.price.toFixed(2)} BDT\n`);
+          } else if (sId === 0) {
+            // return
+          } else {
+            print(`[ERROR] No food item found with ID: ${val}`);
+          }
+          state = "PAUSE";
+          promptLabelEl.textContent = "Press Enter to return to main menu...";
+          break;
+
+        case "ORDER_ACTIONS":
+          if (val === "1") {
+            print("\n--- ADD FOOD ITEM ---");
+            print("Enter Food ID (1 - 15):");
+            state = "ADD_ID";
+            promptLabelEl.textContent = "Food ID (1-15):";
+          } else if (val === "2") {
+            if (currentOrder.items.length === 0) {
+              print("[NOTICE] Order is empty. Add items first.");
+              showOrderActions();
+              return;
+            }
+            displayOrderSummary();
+            print("--- UPDATE ITEM QUANTITY ---");
+            print("Enter Food ID to update:");
+            state = "UPDATE_ID";
+            promptLabelEl.textContent = "Food ID to update:";
+          } else if (val === "3") {
+            if (currentOrder.items.length === 0) {
+              print("[NOTICE] Order is empty. Nothing to remove.");
+              showOrderActions();
+              return;
+            }
+            displayOrderSummary();
+            print("--- REMOVE ITEM ---");
+            print("Enter Food ID to remove from order:");
+            state = "REMOVE_ID";
+            promptLabelEl.textContent = "Food ID to remove:";
+          } else if (val === "4") {
+            displayOrderSummary();
+            showOrderActions();
+          } else if (val === "5") {
+            showFoodMenu();
+            state = "PAUSE_IN_ORDER";
+            promptLabelEl.textContent = "Press Enter to return to order...";
+          } else if (val === "6") {
+            if (currentOrder.items.length === 0) {
+              print("[ERROR] Cannot proceed to billing! The order has no items.");
+              print("        Please add at least one item or cancel the order.");
+              showOrderActions();
+              return;
+            }
+            displayOrderSummary();
+            print("Proceed to billing and payment for this order? (Y/N):");
+            state = "CONFIRM_PROCEED_BILLING";
+            promptLabelEl.textContent = "(Y/N):";
+          } else if (val === "7") {
+            print("Are you sure you want to cancel this order? (Y/N):");
+            state = "CONFIRM_CANCEL_ORDER";
+            promptLabelEl.textContent = "(Y/N):";
+          } else {
+            print("[ERROR] Please select an option between 1 and 7.");
+            showOrderActions();
+          }
+          break;
+
+        case "ADD_ID":
+          const aId = parseInt(val, 10);
+          if (aId >= 1 && aId <= 15) {
+            tempFoodId = aId;
+            print(`Enter Quantity for '${MENU.find(m => m.id === aId).name}' (1 - 99):`);
+            state = "ADD_QTY";
+            promptLabelEl.textContent = "Quantity (1-99):";
+          } else {
+            print("[ERROR] Invalid Food ID! Please enter a number between 1 and 15.");
+            showOrderActions();
+          }
+          break;
+
+        case "ADD_QTY":
+          const qty = parseInt(val, 10);
+          if (qty >= 1 && qty <= 99) {
+            const item = MENU.find(m => m.id === tempFoodId);
+            const exist = currentOrder.items.find(l => l.item.id === tempFoodId);
+            if (exist) {
+              exist.quantity += qty;
+              exist.total = exist.quantity * exist.item.price;
+              print(`\n[SUCCESS] Updated existing item: '${item.name}'`);
+              print(`          New total quantity: ${exist.quantity}  (Item Total: ${exist.total.toFixed(2)} BDT)`);
+            } else {
+              currentOrder.items.push({
+                item: item,
+                quantity: qty,
+                total: qty * item.price
+              });
+              print(`\n[SUCCESS] Added: ${qty} x '${item.name}' @ ${item.price.toFixed(2)} BDT each`);
+              print(`          Item Total: ${(qty * item.price).toFixed(2)} BDT`);
+            }
+            showOrderActions();
+          } else {
+            print("[ERROR] Quantity must be between 1 and 99.");
+            showOrderActions();
+          }
+          break;
+
+        case "UPDATE_ID":
+          const uId = parseInt(val, 10);
+          const uExist = currentOrder.items.find(l => l.item.id === uId);
+          if (uExist) {
+            tempFoodId = uId;
+            print(`Enter New Quantity for '${uExist.item.name}' (1 - 99):`);
+            state = "UPDATE_QTY";
+            promptLabelEl.textContent = "New Quantity (1-99):";
+          } else {
+            print(`[ERROR] Food item with ID ${uId} is not in the current order.`);
+            showOrderActions();
+          }
+          break;
+
+        case "UPDATE_QTY":
+          const newQty = parseInt(val, 10);
+          if (newQty >= 1 && newQty <= 99) {
+            const uItem = currentOrder.items.find(l => l.item.id === tempFoodId);
+            uItem.quantity = newQty;
+            uItem.total = newQty * uItem.item.price;
+            print(`\n[SUCCESS] Updated '${uItem.item.name}' quantity to ${newQty}. (New Total: ${uItem.total.toFixed(2)} BDT)`);
+            showOrderActions();
+          } else {
+            print("[ERROR] Quantity must be between 1 and 99.");
+            showOrderActions();
+          }
+          break;
+
+        case "REMOVE_ID":
+          const rId = parseInt(val, 10);
+          const rIdx = currentOrder.items.findIndex(l => l.item.id === rId);
+          if (rIdx >= 0) {
+            const name = currentOrder.items[rIdx].item.name;
+            currentOrder.items.splice(rIdx, 1);
+            print(`\n[SUCCESS] Successfully removed '${name}' from the order.`);
+            showOrderActions();
+          } else {
+            print(`[ERROR] Food item with ID ${rId} was not found in this order.`);
+            showOrderActions();
+          }
+          break;
+
+        case "CONFIRM_PROCEED_BILLING":
+          if (val.toUpperCase() === "Y") {
+            showBillingBreakdown();
+          } else {
+            showOrderActions();
+          }
+          break;
+
+        case "CONFIRM_CANCEL_ORDER":
+          if (val.toUpperCase() === "Y") {
+            print(`\n[INFO] Order #${currentOrder.id} has been cancelled.`);
+            showMainMenu();
+          } else {
+            showOrderActions();
+          }
+          break;
+
+        case "PAYMENT_METHOD":
+          if (val === "1") {
+            print("\n--- CASH PAYMENT METHOD ---");
+            print(` Payable Amount: ${currentOrder.finalAmount.toFixed(2)} BDT`);
+            print("Enter cash received from customer (BDT, 0 to cancel):");
+            state = "CASH_AMOUNT";
+            promptLabelEl.textContent = "Cash amount (BDT):";
+          } else if (val === "2") {
+            print("\n--- CARD PAYMENT METHOD (Simulated) ---");
+            print(` Payable Amount: ${currentOrder.finalAmount.toFixed(2)} BDT`);
+            print(" Select Card Type: [1] Visa  [2] MasterCard  [3] Amex");
+            state = "CARD_SELECT";
+            promptLabelEl.textContent = "Card Type (1-3):";
+          } else if (val === "3") {
+            print("\n--- MOBILE BANKING PAYMENT (Simulated) ---");
+            print(` Payable Amount: ${currentOrder.finalAmount.toFixed(2)} BDT`);
+            print(" Select Provider: [1] bKash  [2] Nagad  [3] Rocket");
+            state = "MOBILE_SELECT";
+            promptLabelEl.textContent = "Provider (1-3):";
+          } else if (val === "4") {
+            print("\n[INFO] Payment aborted by cashier.");
+            showMainMenu();
+          } else {
+            print("[ERROR] Please select between 1 and 4.");
+            promptLabelEl.textContent = "Select payment method (1 - 4):";
+          }
+          break;
+
+        case "CASH_AMOUNT":
+          const cash = parseFloat(val);
+          if (isNaN(cash) || cash <= 0) {
+            print("[INFO] Cash payment cancelled.");
+            showBillingBreakdown();
+            return;
+          }
+          if (cash < currentOrder.finalAmount) {
+            const deficit = currentOrder.finalAmount - cash;
+            print(`\n[ERROR] Insufficient cash! Received: ${cash.toFixed(2)} BDT | Still required: ${deficit.toFixed(2)} BDT`);
+            print("Please provide at least the required amount or enter 0 to cancel.");
+            promptLabelEl.textContent = "Cash amount (BDT):";
+            return;
+          }
+          currentOrder.method = "Cash";
+          currentOrder.received = cash;
+          currentOrder.change = cash - currentOrder.finalAmount;
+          print("\n================ PAYMENT SUMMARY ================");
+          print(` Total Bill:       ${currentOrder.finalAmount.toFixed(2).padStart(10)} BDT`);
+          print(` Cash Received:    ${currentOrder.received.toFixed(2).padStart(10)} BDT`);
+          print(` Change to Return: ${currentOrder.change.toFixed(2).padStart(10)} BDT`);
+          print("==================================================");
+          print(">>> PAYMENT COMPLETED SUCCESSFULLY VIA CASH! <<<");
+          finalizeOrder();
+          break;
+
+        case "CARD_SELECT":
+          let cType = "Visa";
+          if (val === "2") cType = "MasterCard";
+          else if (val === "3") cType = "Amex";
+          print(`\n[SIMULATION] Please tap / insert your ${cType} card at POS terminal...`);
+          print("[SIMULATION] Transaction Approved!");
+          currentOrder.method = `Card (${cType})`;
+          currentOrder.received = currentOrder.finalAmount;
+          currentOrder.change = 0;
+          finalizeOrder();
+          break;
+
+        case "MOBILE_SELECT":
+          let pName = "bKash";
+          if (val === "2") pName = "Nagad";
+          else if (val === "3") pName = "Rocket";
+          print(`\n[SIMULATION] Requesting payment verification from ${pName}...`);
+          const txnId = "TXN" + currentOrder.id + "M" + Math.floor(Math.random() * 90000 + 10000);
+          print(`[SIMULATION] Generated Transaction ID: ${txnId}`);
+          print("[SIMULATION] Payment verification confirmed!");
+          currentOrder.method = `Mobile (${pName})`;
+          currentOrder.received = currentOrder.finalAmount;
+          currentOrder.change = 0;
+          finalizeOrder();
+          break;
+
+        case "PAUSE":
+          showMainMenu();
+          break;
+
+        case "PAUSE_IN_ORDER":
+          showOrderActions();
+          break;
+
+        default:
+          showMainMenu();
+          break;
+      }
+    }
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const val = inputEl.value;
+        inputEl.value = "";
+        handleInput(val);
+      }
+    });
+
+    function sendInput(char) {
+      if (char === "") {
+        const val = inputEl.value;
+        inputEl.value = "";
+        handleInput(val);
+      } else {
+        inputEl.value = char;
+        const val = inputEl.value;
+        inputEl.value = "";
+        handleInput(val);
+      }
+      inputEl.focus();
+    }
+
+    function resetSession() {
+      clearOutput();
+      nextOrderId = 1001;
+      currentOrder = null;
+      report = {
+        totalOrders: 0, totalItemsSold: 0, totalRevenue: 0.0,
+        totalDiscount: 0.0, totalVat: 0.0,
+        cashCount: 0, cashRev: 0.0, cardCount: 0, cardRev: 0.0, mobileCount: 0, mobileRev: 0.0
+      };
+      showWelcome();
+      inputEl.focus();
+    }
+
+    // Initialize
+    showWelcome();
+  </script>
+</body>
+</html>

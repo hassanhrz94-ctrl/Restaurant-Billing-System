@@ -1,0 +1,9 @@
+run = "make run"
+entrypoint = "src/main.c"
+
+[languages]
+[languages.c]
+pattern = "**/*.{c,h}"
+
+[deployment]
+run = ["sh", "-c", "make run"]
