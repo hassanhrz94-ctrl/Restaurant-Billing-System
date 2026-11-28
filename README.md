@@ -10,7 +10,8 @@
 > An educational, modular, robust, and professional console-based Point of Sale (POS) and Restaurant Billing System developed in pure C.
 
 ---
-
+start in console- cd "c:\projects\Restaurant Billing System"
+.\food_corner.exe
 ## 📋 Table of Contents
 
 1. [Project Overview](#-project-overview)
